@@ -14,6 +14,11 @@ name: Deploy to Cloudflare
 #                 (The release commit also re-deploys staging — a harmless
 #                 idempotent no-op.)
 #   - dispatch:   manual escape hatch for either env (rollback / re-deploy).
+#
+# The job runs in the GitHub environment named for its target (staging or
+# production), so each environment's deployment rules apply to its deploys.
+# production accepts only the release tag and master, and its reviewers approve
+# before the Cloudflare token is used.
 on:
   push:
     branches:
@@ -40,6 +45,10 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    # The same choice as the "Resolve target environment" step below, written as
+    # an expression because `environment:` is read before any step runs. The
+    # dispatch input is a required choice, so it is never empty.
+    environment: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.environment || (github.ref_type == 'tag' && 'production' || 'staging') }}
     steps:
       - uses: actions/checkout@v4
         with:
