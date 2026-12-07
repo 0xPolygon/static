@@ -1,0 +1,54 @@
+# Deploys this site with the shared static deploy workflow.
+#
+#   staging     every push to master
+#   production  the @polygonlabs/meta release tag, pushed when the release
+#               pull request merges, so the site and the npm package are
+#               released together
+#   manual      either environment; a production run must be started from a
+#               release tag, which is also how to roll back
+#
+# The build runs in a job that holds no secret. The deploy job runs in the
+# GitHub environment named for its target, so that environment's rules apply
+# before the Cloudflare token is used.
+name: Static deploy Trigger
+
+on:
+  push:
+    branches:
+      - master
+    tags:
+      - '@polygonlabs/meta@[0-9]*'
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: >
+          Environment to deploy. `production` is accepted only when the run is
+          started from a release tag.
+        required: true
+        type: choice
+        options:
+          - staging
+          - production
+
+permissions: {}
+
+jobs:
+  deploy:
+    # Skips the run in the shared-workflow repository, which has no site to
+    # deploy. In a consumer copy the condition is always true, so the line
+    # changes nothing there: keep it as it is.
+    if: github.repository != '0xPolygon/pipelines'
+    permissions:
+      contents: read
+    uses: 0xPolygon/pipelines/.github/workflows/apps-static-deploy.yml@main
+    with:
+      # A manual run deploys the chosen environment; a release tag deploys
+      # production; a push to the default branch deploys staging.
+      environment: ${{ github.event_name == 'workflow_dispatch' && inputs.environment || (github.ref_type == 'tag' && 'production' || 'staging') }}
+      # The release tag names the published package, which is not the
+      # directory that holds the wrangler configuration.
+      package_directory: packages/meta
+      build_script: build:cdn
+    secrets:
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_WORKER_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CF_WORKER_API_TOKEN }}

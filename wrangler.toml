@@ -28,9 +28,6 @@ binding = "ASSETS"
 # and not_found_handling applied.
 run_worker_first = true
 
-[build]
-command = "pnpm run build:cdn"
-
 # Staging tracks trunk: every push to master deploys here. static-staging's
 # DNS record predates this worker (externally managed), so until SPEC swaps it
 # onto the polygon-static-staging worker in the CF dashboard, a staging deploy
