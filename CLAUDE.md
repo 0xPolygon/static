@@ -31,7 +31,8 @@ Two public surfaces driven from one source JSON tree at the repo-root
    everything else, which blocks maticjs in browsers); response CORS
    and caching for asset hits live in `public/_headers`.
 
-   `deploy.yml` is trunk-based: every push to `master` deploys
+   `.github/workflows/static-deploy-trigger.yml`, which calls the shared
+   static deploy workflow, is trunk-based: every push to `master` deploys
    **staging** (`static-staging.polygon.technology`); the `@polygonlabs/meta`
    release tag (pushed by the release bot when the Version Packages PR
    merges) deploys **production** (`static.polygon.technology`) in
@@ -39,7 +40,7 @@ Two public surfaces driven from one source JSON tree at the repo-root
    promote-to-prod step, and gating prod on the release keeps the CDN
    and the npm package (two surfaces of one `network/` tree) from
    drifting. `workflow_dispatch` is the manual escape hatch for either
-   environment.
+   environment; a production run must be started from a release tag.
 
    If this hostname (or any live hostname) ever needs to move to a
    different host, follow the team's internal `service-hosting-migration`

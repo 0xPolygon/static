@@ -9,7 +9,8 @@ repo-root `network/` directory:
 2. **HTTP endpoint** at `https://static.polygon.technology/...` — the
    same JSON files served verbatim from Cloudflare Workers static
    assets (`wrangler.toml` + `scripts/assemble-cdn.sh`), deployed via
-   `.github/workflows/deploy.yml`.
+   `.github/workflows/static-deploy-trigger.yml`, which calls the shared
+   static deploy workflow.
 
 Both consumers read from the same `network/` tree at the repo root, so
 adding or updating ABIs in one place keeps both surfaces in sync. The
