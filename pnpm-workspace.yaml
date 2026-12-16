@@ -2,7 +2,7 @@ packages:
   - 'packages/*'
 
 blockExoticSubdeps: true
-minimumReleaseAge: 10080
+minimumReleaseAge: 20160
 minimumReleaseAgeExclude:
   - '@polygonlabs/*'
   - '@maticnetwork/*'
